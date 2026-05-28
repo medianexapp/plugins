@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/go-uuid"
 
 	_ "github.com/labulakalia/wazero_net/wasi/http" // if you need http import this
+	"github.com/medianexapp/plugin_api"
 	"github.com/medianexapp/plugin_api/httpclient"
 	"github.com/medianexapp/plugin_api/plugin"
 	"github.com/medianexapp/plugin_api/ratelimit"
@@ -30,7 +31,12 @@ const (
 )
 
 type PluginImpl struct {
+<<<<<<< HEAD
 	// cookies   []*http.Cookie
+=======
+	plugin_api.IPlugin
+	cookies   []*http.Cookie
+>>>>>>> abc9edd (WIP: add emby (power by ds))
 	client    *httpclient.Client
 	hb        *httpclient.Builder
 	ratelimit *ratelimit.RateLimit // move to httpclient
