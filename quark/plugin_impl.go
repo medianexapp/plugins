@@ -214,7 +214,6 @@ func (p *PluginImpl) CheckAuthMethod(authMethod *plugin.AuthMethod) (*plugin.Aut
 			return nil, nil
 		}
 	}
-
 	cookiesBytes := p.convertCookie(cookies)
 	return &plugin.AuthData{AuthDataBytes: []byte(cookiesBytes)}, err
 }
