@@ -329,7 +329,7 @@ func (p *PluginImpl) GetFileResource(req *plugin.GetFileResourceRequest) (*plugi
 	for _, cookie := range p.hb.GetCookies() {
 		cookieStrs = append(cookieStrs, cookie.String())
 	}
-	cookie := strings.Join(cookieStrs, "; ")
+
 	if len(respData) == 1 {
 		expireTime, err := getExpires(respData[0].DownloadUrl)
 		if err != nil {
@@ -340,7 +340,7 @@ func (p *PluginImpl) GetFileResource(req *plugin.GetFileResourceRequest) (*plugi
 				Resolution:   plugin.FileResource_Original,
 				ResourceType: plugin.FileResource_Video,
 				Header: map[string]string{
-					"Cookie":     cookie,
+					"Cookie":     p.convertCookie(p.hb.GetCookies()),
 					"Referer":    referer,
 					"User-Agent": userAgent,
 				},
@@ -387,7 +387,7 @@ func (p *PluginImpl) GetFileResource(req *plugin.GetFileResourceRequest) (*plugi
 				Resolution:   resolutionMap[item.Resolution],
 				ResourceType: plugin.FileResource_Video,
 				Header: map[string]string{
-					"Cookie":     cookie,
+					"Cookie":     p.convertCookie(p.hb.GetCookies()),
 					"Referer":    referer,
 					"User-Agent": userAgent,
 				},
@@ -432,7 +432,7 @@ func (p *PluginImpl) request(uri string, method string, u url.Values, reqData, r
 	if err != nil {
 		return err
 	}
-	slog.Info("resp bytes", "data", string(respBytes))
+
 	err = json.Unmarshal(respBytes, &response)
 	if err != nil {
 		return err
