@@ -79,9 +79,5 @@ func TestQuarkQrcode(t *testing.T) {
 		}
 		time.Sleep(time.Second * 2)
 	}
-<<<<<<< HEAD
-=======
-
->>>>>>> ce3f11b (fix quark cookie)
 	fmt.Println("cookie", p.hb.GetCookies())
 }
