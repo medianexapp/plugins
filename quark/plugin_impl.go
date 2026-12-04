@@ -30,7 +30,7 @@ const (
 )
 
 type PluginImpl struct {
-	cookies   []*http.Cookie
+	// cookies   []*http.Cookie
 	client    *httpclient.Client
 	hb        *httpclient.Builder
 	ratelimit *ratelimit.RateLimit // move to httpclient
@@ -243,7 +243,7 @@ func (p *PluginImpl) CheckAuthData(authDataBytes []byte) error {
 			cookies = append(cookies, &http.Cookie{Name: sp[0], Value: sp[1]})
 		}
 	}
-	p.cookies = cookies
+	p.hb = p.hb.SetCookies(cookies)
 	err = p.request("/config", http.MethodGet, nil, nil, nil)
 	if err != nil {
 		return err
@@ -343,8 +343,8 @@ func (p *PluginImpl) GetFileResource(req *plugin.GetFileResourceRequest) (*plugi
 		return nil, err
 	}
 	cookieStrs := []string{}
-	for _, cookie := range p.cookies {
-		cookieStrs = append(cookieStrs, fmt.Sprintf("%s=%s", cookie.Name, cookie.Value))
+	for _, cookie := range p.hb.GetCookies() {
+		cookieStrs = append(cookieStrs, cookie.String())
 	}
 	cookie := strings.Join(cookieStrs, "; ")
 	if len(respData) == 1 {
@@ -364,8 +364,8 @@ func (p *PluginImpl) GetFileResource(req *plugin.GetFileResourceRequest) (*plugi
 				ExpireTime:         expireTime,
 				Size:               req.FileEntry.Size,
 				Proxy:              true,
-				ProxyChunkParallel: 3,
-				ProxyChunkSize:     1024 * 1024 * 5,
+				ProxyChunkParallel: 10,
+				ProxyChunkSize:     1024 * 1024 * 1,
 			})
 		}
 	}
@@ -421,7 +421,7 @@ func (p *PluginImpl) request(uri string, method string, u url.Values, reqData, r
 		u = url.Values{}
 	}
 	p.ratelimit.Wait("")
-	cb := p.hb.SetCookies(p.cookies).SetQueryParams(u).SetMethod(method).Request(fmt.Sprintf("%s%s", api, uri))
+	cb := p.hb.SetQueryParams(u).SetMethod(method).Request(fmt.Sprintf("%s%s", api, uri))
 	var body io.Reader
 	if reqData != nil {
 		data, err := json.Marshal(reqData)
@@ -445,6 +445,8 @@ func (p *PluginImpl) request(uri string, method string, u url.Values, reqData, r
 	if err != nil {
 		return err
 	}
+
+	p.hb.ParseCookie(respHeader)
 	if response.Code != 0 {
 		slog.Error("resp code failed", "response", response)
 		return fmt.Errorf("%s", response.Message)

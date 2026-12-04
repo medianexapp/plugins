@@ -39,6 +39,5 @@ func TestQuarkQrcode(t *testing.T) {
 		}
 		time.Sleep(time.Second * 2)
 	}
-	p.cookies = p.hb.GetCookies()
-	fmt.Println("cookie", p.cookies)
+	fmt.Println("cookie", p.hb.GetCookies())
 }
