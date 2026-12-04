@@ -413,7 +413,7 @@ func (p *PluginImpl) request(uri string, method string, u url.Values, reqData, r
 		u = url.Values{}
 	}
 	p.ratelimit.Wait("")
-	cb := p.hb.SetQueryParams(u).SetMethod(method).Request(fmt.Sprintf("%s%s", api, uri))
+	cb := p.hb.SetQueryParams(u).SetMethod(method).SetURL(fmt.Sprintf("%s%s", api, uri))
 	var body io.Reader
 	if reqData != nil {
 		data, err := json.Marshal(reqData)
