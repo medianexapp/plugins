@@ -14,7 +14,6 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-uuid"
-
 	_ "github.com/labulakalia/wazero_net/wasi/http" // if you need http import this
 	"github.com/medianexapp/plugin_api"
 	"github.com/medianexapp/plugin_api/httpclient"
@@ -32,7 +31,6 @@ const (
 
 type PluginImpl struct {
 	plugin_api.IPlugin
-	client    *httpclient.Client
 	hb        *httpclient.Builder
 	ratelimit *ratelimit.RateLimit // move to httpclient
 }
@@ -45,15 +43,17 @@ func NewPluginImpl() *PluginImpl {
 			Duration: time.Second,
 		},
 	}
+	client := httpclient.NewClient(httpclient.WithTimeout(time.Second * 10))
+	hb := httpclient.NewBuilder().SetUserAgent(userAgent).
+		SetHeader("Referer", "https://pan.quark.cn/").
+		SetHeader("Origin", "https://pan.quark.cn").
+		SetQueryParam("pr", "ucpro").
+		SetQueryParam("fr", "pc").
+		SetQueryParam("platform", "pc").SetClient(client.Client())
 
 	return &PluginImpl{
-		hb: httpclient.NewBuilder().SetUserAgent(userAgent).
-			SetHeader("Referer", "https://pan.quark.cn/").
-			SetHeader("Origin", "https://pan.quark.cn").
-			SetQueryParam("pr", "ucpro").
-			SetQueryParam("fr", "pc").
-			SetQueryParam("platform", "pc"),
-		client:    httpclient.NewClient(httpclient.WithUserAgent(userAgent)),
+		hb: hb,
+		// client:    httpclient.NewClient(httpclient.WithUserAgent(userAgent)),
 		ratelimit: ratelimit.New(limitConfigMap),
 	}
 }
@@ -63,9 +63,29 @@ func (p *PluginImpl) PluginId() (string, error) {
 	return "quark", nil
 }
 
+func parseCookie(h http.Header) string {
+	var cookies []string
+	for _, line := range h["Set-Cookie"] {
+		if c, err := http.ParseSetCookie(line); err == nil {
+			cookies = append(cookies, c.Name+"="+c.Value)
+		}
+	}
+	return strings.Join(cookies, "; ")
+}
+
+func (p *PluginImpl) setRespCookie(h http.Header) error {
+
+	cookieStr := parseCookie(h)
+	cookies, err := http.ParseCookie(cookieStr)
+	if err != nil {
+		return err
+	}
+	p.hb = p.hb.SetCookies(cookies)
+	return nil
+}
+
 func (p *PluginImpl) checkQrcode(param string) ([]*http.Cookie, error) {
 	checkQrurl := "https://uop.quark.cn/cas/ajax/getServiceTicketByQrcodeToken"
-
 	rqId, err := uuid.GenerateUUID()
 	if err != nil {
 		return nil, err
@@ -88,7 +108,6 @@ func (p *PluginImpl) checkQrcode(param string) ([]*http.Cookie, error) {
 	if err != nil {
 		return nil, err
 	}
-	p.hb.ParseCookie(respHeader)
 
 	if resp.Status == 50004001 {
 		slog.Warn("not get res", "msg", resp)
@@ -98,7 +117,10 @@ func (p *PluginImpl) checkQrcode(param string) ([]*http.Cookie, error) {
 		slog.Warn("token is valid", "msg", resp.Message)
 		return nil, errors.New(resp.Message)
 	}
-
+	err = p.setRespCookie(respHeader)
+	if err != nil {
+		return nil, err
+	}
 	respHeader2 := http.Header{}
 	// https://pan.quark.cn/account/info?st=sta2c633397o8vz9iio35n2ki6ys5z84&lw=scan
 	_, err = p.hb.SetQueryParam("st", ticket.Members.Ticket).
@@ -109,7 +131,10 @@ func (p *PluginImpl) checkQrcode(param string) ([]*http.Cookie, error) {
 		slog.Error("get account info failed", "err", err)
 		return nil, err
 	}
-	p.hb.ParseCookie(respHeader2)
+	err = p.setRespCookie(respHeader)
+	if err != nil {
+		return nil, err
+	}
 	return p.hb.GetCookies(), nil
 
 }
@@ -141,7 +166,10 @@ func (p *PluginImpl) getQrcodeToken() (string, error) {
 	if resp.Status != 2000000 {
 		return "", errors.New(resp.Message)
 	}
-	p.hb.ParseCookie(respHeader)
+	err = p.setRespCookie(respHeader)
+	if err != nil {
+		return "", err
+	}
 	return token.Members.Token, nil
 }
 
@@ -348,8 +376,8 @@ func (p *PluginImpl) GetFileResource(req *plugin.GetFileResourceRequest) (*plugi
 				ExpireTime:         expireTime,
 				Size:               req.FileEntry.Size,
 				Proxy:              true,
-				ProxyChunkParallel: 3,
-				ProxyChunkSize:     1024 * 1024 * 5,
+				ProxyChunkParallel: 6,
+				ProxyChunkSize:     1024 * 1024 * 3,
 			})
 		}
 	}
@@ -403,7 +431,7 @@ func (p *PluginImpl) GetFileResource(req *plugin.GetFileResourceRequest) (*plugi
 func (p *PluginImpl) convertCookie(cookies []*http.Cookie) string {
 	cc := []string{}
 	for _, c := range cookies {
-		cc = append(cc, c.String())
+		cc = append(cc, c.Name+"="+c.Value)
 	}
 	cookie := strings.Join(cc, "; ")
 	return cookie
@@ -439,7 +467,10 @@ func (p *PluginImpl) request(uri string, method string, u url.Values, reqData, r
 		return err
 	}
 
-	p.hb.ParseCookie(respHeader)
+	err = p.setRespCookie(respHeader)
+	if err != nil {
+		return err
+	}
 	if response.Code != 0 {
 		slog.Error("resp code failed", "response", response)
 		return fmt.Errorf("%s", response.Message)

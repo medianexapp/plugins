@@ -10,7 +10,7 @@ require (
 	github.com/medianexapp/go-smb2 v0.0.0-20250425112922-92edacdefca5
 	github.com/medianexapp/gowebdav v0.0.0-20250425112725-41a667437dfa
 	github.com/medianexapp/m3u v0.0.0-20260718095608-5d2abd5e284b
-	github.com/medianexapp/plugin_api v0.0.35-0.20260726124518-29386c870cab
+	github.com/medianexapp/plugin_api v0.0.35-0.20261205150908-fa6558840b81
 	github.com/medianexapp/sftp v1.13.10-0.20250425113120-4ffdd4c8163a
 	golang.org/x/crypto v0.54.0
 	golang.org/x/sync v0.22.0

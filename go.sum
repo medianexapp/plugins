@@ -60,6 +60,8 @@ github.com/medianexapp/plugin_api v0.0.35-0.20260726121718-60ffdc2bb89b h1:21i+D
 github.com/medianexapp/plugin_api v0.0.35-0.20260726121718-60ffdc2bb89b/go.mod h1:2NrocrUp7ZA3rV9dodCGQFuvESrEO3Bf28WsOl73aU0=
 github.com/medianexapp/plugin_api v0.0.35-0.20260726124518-29386c870cab h1:6FMB6g5rAKOZRmdL9DBHrwRjbtGo5JNWsKO2Ojz0Skw=
 github.com/medianexapp/plugin_api v0.0.35-0.20260726124518-29386c870cab/go.mod h1:2NrocrUp7ZA3rV9dodCGQFuvESrEO3Bf28WsOl73aU0=
+github.com/medianexapp/plugin_api v0.0.35-0.20261205150908-fa6558840b81 h1:cZA3LWzYjtfRSlacCo/Am1FKwHeAcsT0IpSugysBUNo=
+github.com/medianexapp/plugin_api v0.0.35-0.20261205150908-fa6558840b81/go.mod h1:2NrocrUp7ZA3rV9dodCGQFuvESrEO3Bf28WsOl73aU0=
 github.com/medianexapp/sftp v1.13.10-0.20250425113120-4ffdd4c8163a h1:a1AMBh4Glxjl8gb9JW1kJ1W92cgBBkLlnZHCOAPBjQg=
 github.com/medianexapp/sftp v1.13.10-0.20250425113120-4ffdd4c8163a/go.mod h1:BhBMCAsN8EaWmFxpa/Au+jX8fG8CLFKXs8LOjksAFH0=
 github.com/pmezard/go-difflib v1.0.0 h1:4DBwDE0NGyQoBHbLQYPwSUPoCMWR5BEzIk/f1lZbAQM=

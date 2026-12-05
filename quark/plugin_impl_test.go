@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"net/http"
 	"testing"
 	"time"
 
@@ -64,20 +65,30 @@ func TestPluginImpl(t *testing.T) {
 func TestQuarkQrcode(t *testing.T) {
 	p := NewPluginImpl()
 
-	token, err := p.getQrcodeToken()
+	auth, err := p.GetAuth()
 	if err != nil {
 		t.Fatal(err)
 	}
-
-	// 直接输出到控制台
-	fmt.Println(p.qrcodeData(token))
+	fmt.Println(auth)
 	for {
-		res, err := p.checkQrcode(token)
-		if err == nil && res != nil {
-			t.Log("cookie", res)
+		res, err := p.CheckAuthMethod(auth.AuthMethods[1])
+		if err != nil {
+			t.Fatal(err)
+		}
+		if res != nil {
+			fmt.Println(res)
 			break
 		}
-		time.Sleep(time.Second * 2)
+		time.Sleep(time.Second * 5)
 	}
-	fmt.Println("cookie", p.hb.GetCookies())
+}
+
+func TestCheck(t *testing.T) {
+	resp, err := http.Get("https://www.baidu.com")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cookieHeader := parseCookie(resp.Header)
+	fmt.Println(cookieHeader)
+	fmt.Println(http.ParseCookie(string(cookieHeader)))
 }
