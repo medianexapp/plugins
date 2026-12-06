@@ -76,6 +76,9 @@ func parseCookie(h http.Header) string {
 func (p *PluginImpl) setRespCookie(h http.Header) error {
 
 	cookieStr := parseCookie(h)
+	if cookieStr == "" {
+		return nil
+	}
 	cookies, err := http.ParseCookie(cookieStr)
 	if err != nil {
 		return err
@@ -131,7 +134,7 @@ func (p *PluginImpl) checkQrcode(param string) ([]*http.Cookie, error) {
 		slog.Error("get account info failed", "err", err)
 		return nil, err
 	}
-	err = p.setRespCookie(respHeader)
+	err = p.setRespCookie(respHeader2)
 	if err != nil {
 		return nil, err
 	}
@@ -253,15 +256,15 @@ func (p *PluginImpl) CheckAuthData(authDataBytes []byte) error {
 	slog.Debug("CheckAuthData", "authDataBytes", string(authDataBytes))
 	cookies, err := http.ParseCookie(string(authDataBytes))
 	if err != nil {
+		slog.Error("parse cookie failed", "err", err)
 		return err
 	}
 	p.hb = p.hb.SetCookies(cookies)
 	err = p.request("/config", http.MethodGet, nil, nil, nil)
 	if err != nil {
+		slog.Error("request cookie failed", "err", err)
 		return err
 	}
-	// fmt.Println("check auth data", string(res))
-	// https://pan.quark.cn/account/info?fr=pc&platform=pc
 	return nil
 }
 
@@ -459,6 +462,7 @@ func (p *PluginImpl) request(uri string, method string, u url.Values, reqData, r
 	respHeader := http.Header{}
 	respBytes, err := cb.GetRespHeader(&respHeader).BytesResponse()
 	if err != nil {
+		slog.Error("request failed", "err", err)
 		return err
 	}
 

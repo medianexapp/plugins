@@ -69,7 +69,7 @@ func TestQuarkQrcode(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	fmt.Println(auth)
+	fmt.Println(auth.AuthMethods[0].Method)
 	for {
 		res, err := p.CheckAuthMethod(auth.AuthMethods[1])
 		if err != nil {
@@ -77,6 +77,10 @@ func TestQuarkQrcode(t *testing.T) {
 		}
 		if res != nil {
 			fmt.Println(res)
+			err = p.CheckAuthData(res.AuthDataBytes)
+			if err != nil {
+				t.Fatal(err)
+			}
 			break
 		}
 		time.Sleep(time.Second * 5)
